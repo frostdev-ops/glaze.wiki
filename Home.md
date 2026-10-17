@@ -1,1 +1,12 @@
-Welcome to the glaze wiki!
+> Also a guide: [Glaze guides on frostdev.io](https://frostdev.io/guides#glaze-docs)
+
+- [Install](Install): Chrome, Firefox, Safari on Mac, iPhone and iPad
+- [Features](Features): everything Glaze does, site by site
+- [Privacy summary](Privacy-summary): what stays on your device and what goes where ([full policy](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md))
+- [Development](Development): how it works, building, tests, the Chrome Web Store, Safari and App Store builds, Mac updates
+- [Mods API](Mods-API) and [widgets made of blocks](Widgets-made-of-blocks), with [example mods](https://github.com/frostdev-ops/glaze/blob/main/examples/mods)
+- [Run your own relay](Run-your-own-relay) for share sessions
+- [Firefox for Android testing](Firefox-for-Android-testing)
+- [Contributing](https://github.com/frostdev-ops/glaze/blob/main/CONTRIBUTING.md), [Releasing](https://github.com/frostdev-ops/glaze/blob/main/RELEASING.md), [Changelog](https://github.com/frostdev-ops/glaze/blob/main/CHANGELOG.md)
+
+The [GitHub wiki](https://github.com/frostdev-ops/glaze/wiki) and the [Glaze guides on frostdev.io](https://frostdev.io/guides#glaze-docs) are copies of these pages, made by `node scripts/docs-mirror.js <wiki checkout> <frostdev.io checkout>`. Edit them here.
