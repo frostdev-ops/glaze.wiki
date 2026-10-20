@@ -85,11 +85,14 @@ chooses what to allow, and can take any of it back later. A call without its gra
 | `courses` | `glaze.courses()`, `glaze.cards.decorate()` and the `courses` event. |
 | `todo` | `glaze.todo()`, `glaze.schedule()` and the `todo`, `complete` and `submit` events. |
 | `grades` | `glaze.grades()` and the `grade` event. |
+| `nav.read` | `glaze.nav.model()` and the `nav.change`, `nav.navigate`, `nav.expand`, `nav.collapse` and `nav.sheet` events. Glaze's bar shows course names and unread counts, so this is personal data. |
+| `nav.items` | `glaze.nav.add()`, `glaze.nav.update()` and `glaze.nav.remove()`: up to 8 items of the mod's own in Glaze's bar, and the `nav.action` event. |
+| `nav.layout` | `glaze.nav.layout()`: a layout proposed over the student's while the mod runs. |
 | `network:<host>` | `glaze.fetch()` to `https://<host>/`. The host is a lowercase DNS name with at least two labels: no port, wildcard, address or local name, and subdomains don't count. At most 8. |
 
 `why` is one line of at most 280 characters.
 
-- **Personal data stays in the Worker.** A mod that declares `courses`, `todo` or `grades` has no page of its own: no
+- **Personal data stays in the Worker.** A mod that declares `courses`, `todo`, `grades` or `nav.read` has no page of its own: no
   HTML file anywhere in its bundle, and every UI is a component tree. A mod that has held such data stays Worker-only
   through updates.
 - **Glaze adds its own warnings** to the prompt: personal data together with a network host ("could send your grades to
@@ -105,6 +108,10 @@ for that mod. Updates keep switches for keys still declared and leave new keys o
 
 - `bg` needs `ui.background`, `nav` needs `ui.nav`, and `tile:<id>` needs a tile in `ui.tiles` with that same id. The
   mod's UI then stands in for Glaze's own.
+- `nav`: where Glaze's bar is drawn, the mod's `nav` slot takes its place (the rail, the top bar, or a phone's tabs) in the
+  room the bar keeps for the page; Glaze's bar hides and the school's own stays hidden. Turned off, Glaze's bar is back.
+  Without Glaze's bar, it takes the place of the school's own navigation. A replacement drawn from a tree may call
+  `glaze.nav.go(id)` within a second of a click in its `nav` slot; to show the bar's items it also declares `nav.read`.
 - `effect:<moment>` stops Glaze's own effect for that moment, and the mod hears an `effect` event instead (not with motion
   off or the page hidden).
 - Two running mods with the same switch on: the one higher in the student's order (**Mods** tab, **Order**) wins.
@@ -138,6 +145,7 @@ running code go on top of all of these. Turning the mod off, removing it or reor
 |---|---|
 | `bg.shader` | `{ src }`: a fragment shader in GLSL ES 1.00, ASCII, at most 8 KiB, written as `vec4 scene(vec2 uv)` (`uv` 0 to 1, y up; rgb is the colour, a how much covers the ground). Uniforms `uTime` `uAspect` `uPx` `uAmount` `uGround` `uC1` `uC2` `uC3`, helpers `hash` `noise` `fbm` `amt` `rot` `px`. Checked by `lib/glsl.js` before anything draws. |
 | `bg.layers` | 1 to 4 layers, bottom first: `scene`, `noise`, `gradient` or `particles`. |
+| `bg.media` | `{ type, src, fit?, dim?, loop? }`: a looping `video`, an animated `image` (WebP or AVIF) or a `lottie` animation. `src` is an `https:` address (the install prompt names its host), or `./<path>`, a file in the bundle: `.webm` or `.mp4` for a video, `.webp` or `.avif` for a picture, `.json` for Lottie. The file must be what `type` says and within a Look background's limits (video 12 MiB, picture 6 MiB, Lottie 1 MiB); it also shares the bundle's 2 MiB with every other file, so in practice a bundled background is a Lottie animation, an animated WebP or AVIF, or a short clip. Otherwise the bundle is refused, as it is for a `file:` source; the file is checked again each time a page or the editor's preview asks for it. A video file may be in a bundle only as this. The gallery takes only `./` files. |
 | `anim` | Keyframes for `page.enter` `panel.enter` `card.enter` `tile.enter` `rail.open` `tooltip.in` `card.hover` `button.press`. |
 | `fx` | Effects for `complete` `submit` `grade` `streak` `timer.done` `look.rotate`. |
 | `cursor` | `trail`, `sparkle`, `ripple` or `glow`. |
@@ -247,7 +255,13 @@ Where a row says Worker, a frame UI can't use it (personal data goes to Workers 
 | `glaze.ui.canvas(slot)` | The slot's `canvas` component as an `OffscreenCanvas`. Worker. | |
 | `glaze.ui.commit(slot)` | Sends the canvas to the page now. Worker. | |
 | `glaze.cards.decorate(fn)` | `fn(courses)` gets `[{ id, name }]` for the cards on the page and returns `{ [courseId]: { badge, accent, note } }` (or a promise of it; `{}` clears). Applied on the next pass. Worker. | `courses` |
-| `glaze.nav.items(fn)` | `fn(items)` gets `[{ id, label }]` and returns a nav layout to stand in for the student's own, or nothing. The first mod in the student's order to give one wins. | |
+| `glaze.nav.items(fn)` | `fn(items)` gets `[{ id, label }]`, the items of Glaze's bar (or of the older rail), and returns a nav layout to stand in for the student's own, or nothing. The first mod in the student's order to give one wins. | |
+| `glaze.nav.model()` | Glaze's bar: `{ place, items: [{ id, label, icon, badge, active, group }], groups: [{ label, items: [id] }], course: { name, items } \| null, active }`, hidden items left out, no addresses, at most 64 items; `null` where the bar isn't drawn. Worker. | `nav.read` |
+| `glaze.nav.add(item)` | One of the mod's own items in the bar: `{ id, label, icon?, href \| action, badge?, group \| slot }`. `id` as slot ids; `label` one line of at most 40; `icon` one of the bar's (else the link icon); `href` a page of the school's site this page is on, nothing else; `action: true` sends `nav.action` on a click instead; `badge` a number or at most 4 characters; `group` a group's label or place (0 to 7), or `slot` `top` or `bottom`. At most 8; the same `id` replaces. They show with the mod's name and go when it stops. | `nav.items` |
+| `glaze.nav.update(id, patch)` | Changes one of its own items; the patch has the same keys, without `id`. | `nav.items` |
+| `glaze.nav.remove(id)` | Removes one of its own items. | `nav.items` |
+| `glaze.nav.layout(patch)` | A nav layout proposed over the student's while the mod runs, never saved; `null` withdraws it. `place` `left` or `top` moves the bar. The student's own choices win where they made them, as with a worn Look; the first mod in the student's order wins. The bar says "Arranged by" the mod with **Use my own**, which keeps that mod's layouts off until the student lets it again in **Settings → Navigation items**. | `nav.layout` |
+| `glaze.nav.go(id)` | Opens a bar item (or its panel) as a click on it would. Only for the mod whose `nav` replacement is on, in its Worker, within a second of a click in its tree-drawn `nav` slot. One click allows one call. Destinations must be on the current school's origin; the student's and worn Looks' off-site HTTPS links still work when clicked directly. | |
 | `glaze.palette.commands(list)` | `[{ id, title, hint?, run }]` for Ctrl+K, at most 16; `run()` is called here when the student picks it. | |
 | `glaze.rules.set(rules)` | Page rules, below; `[]` clears. | |
 | `glaze.effects.play(kind, options?)` | A particle effect: `kind` is `burst`, `confetti`, `rain`, `ring` or `sprite`. Options: `count` 1 to 60, `shapes` (up to 4 of `dot` `star` `snow` `heart` `leaf` `spark`), `c` (up to 6 colours), `spread` 0 to 360, `gravity` -2 to 2, `life` 200 to 2500 ms, `size` 2 to 48, `x` and `y` 0 to 1 (fractions of the window; 0.5 and 0.33 by default). One a mod every 200 ms; none with motion off or the page hidden. | |
@@ -267,8 +281,8 @@ ids are dropped.
 
 ## Events
 
-`glaze.on(event, fn)`. The data events (`courses`, `todo`, `grade`, `complete`, `submit`) reach only mods granted the
-permission and carry nothing: ask the call.
+`glaze.on(event, fn)`. The data events (`courses`, `todo`, `grade`, `complete`, `submit`, and the bar's `nav.*` events but `nav.items` and
+`nav.action`) reach only mods granted the permission and carry little: ask the call.
 
 | Event | When | Data |
 |---|---|---|
@@ -286,6 +300,11 @@ permission and carry nothing: ask the call.
 | `broadcast` | Another part of this mod called `glaze.broadcast`. | what it sent |
 | `cards` | The cards on the page changed (`courses`); `cards.decorate` answers this. | `{ courses: [{ id, name }] }` |
 | `nav.items` | The navigation changed; `nav.items` answers this. | `{ items: [{ id, label }] }` |
+| `nav.change` | Glaze's bar changed (`nav.read`): ask `glaze.nav.model()`. | `{}` |
+| `nav.navigate` | The student used an item of the bar (`nav.read`). | `{ id }` |
+| `nav.expand` `nav.collapse` | The rail opened or closed (`nav.read`). | `{}` |
+| `nav.sheet` | A phone's More sheet opened or closed (`nav.read`). | `{ open }` |
+| `nav.action` | The student clicked one of the mod's own `action` items. | `{ id }` |
 | `canvas.size` | Worker. A slot's canvas has this size in device pixels. | `{ slot, w, h, dpr }` |
 | `canvas.pause` | Worker. Nothing of the mod's canvases shows (page hidden, motion off, canvas not on the page); animation frames wait. | `{ paused }` |
 
@@ -338,6 +357,7 @@ at most 60 a second. Frames stop while `canvas.pause` says so. Nothing animates 
 | `glaze.effects.play` | one a mod every 200 ms |
 | `glaze.cards.decorate` | up to 200 courses; `badge` at most 12 characters, `note` at most 120 |
 | `glaze.palette.commands` | 16 |
+| `glaze.nav.add` | 8 items a mod; label 40, badge 4 characters |
 | `glaze.broadcast` | 64 KiB |
 | Hangs | a Worker silent for 5 s, or a frame holding the page for 2 s, is stopped |
 
