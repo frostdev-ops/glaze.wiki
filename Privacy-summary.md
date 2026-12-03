@@ -1,6 +1,6 @@
 > Also a guide: [Privacy summary on frostdev.io](https://frostdev.io/guides/glaze-privacy)
 
-_Last updated: 2026-11-01_
+_Last updated: 2026-12-03_
 
 A plain-language summary. The full policy is [PRIVACY.md](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md).
 
@@ -11,6 +11,14 @@ The `nav.read` permission is personal-data access too: it reads the bar's items,
 `documents` lets a mod's Worker on the Documents page, in its own tab, read your documents' titles, courses and word counts and add items of its own there; `documents.read` adds their text and exported files. Both are personal data, Worker only, and only once you grant them. A mod sees random handles of its own for your documents, never their storage keys.
 
 On Chrome, the optional [signed mod blocklist](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md#signed-mod-blocklist) makes a credential-free request at most daily when Glaze and the setting are on and a code mod is installed. Failed checks retry after an hour. Declarative-only mods, Firefox and Safari do not make this request.
+
+[Problem reports](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md#problem-reports): Glaze keeps its own errors and warnings on your device for 7 days
+(512 KB at most, never in backups or Drive sync). **Settings → About → Report a problem** builds a report from them and
+from Glaze's version, browser, settings, permissions, feature states and counts, and the school page it is about; you see
+all of it, and only **Send** posts it to frostdev.io (Firefox asks for the technical data consent first). Keys, tokens,
+grades, memories, papers, notes, tasks and course names never go; the page's layout, with no text, only when you tick
+it. frostdev.io deletes a report 30 days after it is fixed or closed and 180 days at most; **Delete** in Settings deletes
+it at once. **Save file** keeps a report with no server.
 
 Settings backups omit kept background file bytes. On the same computer an existing file can be reused; on another device,
 or if the file is missing, its background becomes a gradient. Keep the original files separately. Older browsers without
@@ -36,12 +44,15 @@ or assignment, and in a discussion your classmates' posts with their names; Feed
 assignment's instructions and rubric. Nothing goes to AI from a test.
 
 [Rime](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md#network-requests), Glaze's own model (Frostdev's, built on LFM3-1.7B; Chrome and
-Firefox), downloads from `huggingface.co` and its CDN only when you click Download in Settings → AI, and nothing about
+Firefox), downloads from `huggingface.co` and its CDN only when you click Download in Settings → AI or pick Rime in the setup guide, and nothing about
 you goes with it. It then runs on this device, so what you give it stays there. Glaze comes without Rime: until a Rime
-model is offered, opening Rime's card in Settings → AI asks `huggingface.co` for the signed list of Rime models, at most
+model is offered, opening Rime's card in Settings → AI, or the setup guide's AI step, asks `huggingface.co` for the signed list of Rime models, at most
 once a day and never with Data Saver on; nothing about you is sent. While it is downloaded, Glaze checks
 `huggingface.co` for a signed list of Rime models about once a day and downloads updates from there and its CDN; nothing
-about you is sent. **Update automatically** in the card's Advanced section turns that off.
+about you is sent. **Update automatically** in the card's Advanced section turns that off. On Chrome and Edge the model
+runs in a hidden extension page (the `offscreen` permission) that closes after five minutes unused and reads nothing from
+any page; the daily check uses the `alarms` permission, which also wakes Glaze for the reminders and watches you approve
+in Ask Rime.
 
 [Ask Rime](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md#ask-rime) (Settings → AI → Ask Rime, off by default) sends your question, and your work when
 you add it, to the model you chose for it. For a question about your own courses it also sends what Glaze reads to
@@ -55,7 +66,7 @@ lets you turn this off, view, edit, delete, clear and export records, even while
 records. Saved memories join Glaze backups and existing Google Drive sync when enabled; the course cache and search
 index stay on this device. Records are separated by school account and have no timed expiry. Deletion removes active
 content and keeps a small marker against restoration; earlier exported/backed-up copies and an open conversation remain
-separate. A reminder or watch you approve is kept on this device until shown or cancelled.
+separate. A reminder or watch you approve is kept on this device until shown or cancelled; an alarm wakes Glaze for it, and it shows only inside Glaze, never as a notification.
 
 [Agent access](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md#agent-access) (Settings → AI → Agents) is off by default. Apps on this computer connect
 through a local helper: `glaze-mcp`, or the downloaded Glaze Mac app on Safari. Glaze asks you to allow each app
@@ -83,7 +94,7 @@ site needs your yes first: on Chrome, Edge and Firefox the popup checks the page
 tab or Settings is checked through the site's APIs after access is granted. Browser-menu grants are checked too; a failed
 check leaves that access unused. With All sites, in Safari and on installs from before 3.4.0, Glaze asks on unapproved
 course sites (**Use Glaze on example.edu?**) before theming them, reading their APIs or keeping course data. **Settings →
-Privacy and data → Sites** lists your sites, with Remove, which also forgets the courses and due dates Glaze read there.
+Privacy and data → School** lists your sites, with Remove, which also forgets the courses and due dates Glaze read there.
 See [Adding a school's own site](https://github.com/frostdev-ops/glaze/blob/main/PRIVACY.md#adding-a-schools-own-site).
 
 Pearson's switches under Course pages → Documents and quizzes start off. On browsers with optional hosts, turning one on
@@ -134,7 +145,7 @@ the Looks gallery is a website you visit yourself; Glaze asks it only for the on
 Better To Do's own tasks and plans stay on your device too, with a two-minute copy of your Canvas planner items or Blackboard due items.
 A calendar file you export (.ics) is made on your device and saved by your browser; it holds your course and assignment names, and Glaze keeps no copy.
 Google Calendar sync (Chrome and Safari, off until you connect) sends the same events to the Glaze calendar in your Google account and reads changes there, directly between your browser and Google (`www.googleapis.com`), with one scope, `calendar.app.created`, which can't see your other calendars. Chrome keeps the sign-in; Safari signs in through the Glaze app, with a grant apart from Drive's, and the Glaze extension keeps its refresh token in its own Keychain items on this device; Glaze keeps the calendar's ID, your account's address and what it wrote (`gcal`, `gcalSync`) on this device, and **Disconnect** deletes them on this device only, with Chrome's sign-in permission unless Google Drive is connected here; Google keeps Glaze's access for your other devices until you remove it at https://myaccount.google.com/connections. Calendar file export works without connecting Google.
-Google Drive (Chrome, Edge, Brave, Firefox and Safari, off until you connect): Connect in Settings asks Google for `drive.file`, `openid` and `email`: Glaze can reach only the Drive files it creates or the ones you pick, and the email shows which account is connected. Open from Drive, Save to Drive (a file edited outside Glaze is never overwritten: Save writes a new one beside it), Sync to Google Drive (on once you connect, off in Settings: a Glaze folder in your Drive kept in step with this device, holding each document's file and JSON copy, a file per setting and per record (tasks, Notes with their pictures and attachments, Gradescope's placings and the rest of what Back up… covers), and a daily Back up… zip without documents' files, the newest five kept; a file over 5 MB goes up or comes in in pieces, waiting between runs in Glaze's own IndexedDB `glaze-drive`, and a document or record too large for that (a JSON copy over 64 MB, a record over 32 MB) stays on this device; never share keys (each share's end-to-end keys), AI keys, Agents pairing, sign-in records or what Glaze read from your school; changed on both sides, both are kept or the later change wins (for Notes, field by field); deleting follows Glaze's Trash, and no Drive file is deleted for good except Glaze's own daily zips past the newest five) and Submit from Drive go directly between your browser and Google (`accounts.google.com`, `openidconnect.googleapis.com` and `www.googleapis.com`). To pick a file, Glaze opens a static page, `https://frostdev.io/glaze/drive-picker/` or its copy `https://frostdev-ops.github.io/glaze-drive-picker/`, that loads Google's Picker; the token reaches it in the address's fragment, which browsers don't send to servers, so those hosts see only an ordinary page request. Glaze stores the connected account's email, Google account id, sign-in flow and time in extension storage. Chrome keeps access tokens in its sign-in cache; Edge, Brave and Firefox hold them only in background worker memory. Safari signs in through the Glaze app: the extension keeps Drive's refresh token in its own Keychain items on this device, holds access tokens only in memory, and reaches `oauth2.googleapis.com` from Safari to exchange the sign-in code and renew access tokens; its picker opens in a tab and comes back to a Glaze page, which hands the file ids, names and types to the background worker and closes. Disconnect forgets the sign-in on this device only: Google keeps Glaze's access, so Drive and Calendar on your other devices keep working, until you remove Glaze at https://myaccount.google.com/connections. Nothing goes to Frostdev. Glaze's use of Google data adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+Google Drive (Chrome, Edge, Brave, Firefox and Safari, off until you connect): Connect in Settings asks Google for `drive.file`, `openid` and `email`: Glaze can reach only the Drive files it creates or the ones you pick, and the email shows which account is connected. Open from Drive, Save to Drive (a file edited outside Glaze is never overwritten: Save writes a new one beside it), Sync to Google Drive (on once you connect, off in Settings: a Glaze folder in your Drive kept in step with this device, holding each document's file and JSON copy, a file per setting and per record (tasks, Notes with their pictures and attachments, Gradescope's placings and the rest of what Back up… covers), and a daily Back up… zip without documents' files, the newest five kept; a file over 5 MB goes up or comes in in pieces, waiting between runs in Glaze's own IndexedDB `glaze-drive`, and a document or record too large for that (a JSON copy over 64 MB, a record over 32 MB) stays on this device; never share keys (each share's end-to-end keys), AI keys, Agents pairing, sign-in records or what Glaze read from your school; changed on both sides, both are kept, tasks and the other lists merge item by item, Notes field by field, and for Settings, widgets and the pet the later change wins; deleting follows Glaze's Trash, and no Drive file is deleted for good except Glaze's own daily zips past the newest five) and Submit from Drive go directly between your browser and Google (`accounts.google.com`, `openidconnect.googleapis.com` and `www.googleapis.com`). To pick a file, Glaze opens a static page, `https://frostdev.io/glaze/drive-picker/` or its copy `https://frostdev-ops.github.io/glaze-drive-picker/`, that loads Google's Picker; the token reaches it in the address's fragment, which browsers don't send to servers, so those hosts see only an ordinary page request. Glaze stores the connected account's email, Google account id, sign-in flow and time in extension storage. Chrome keeps access tokens in its sign-in cache; Edge, Brave and Firefox hold them only in background worker memory. Safari signs in through the Glaze app: the extension keeps Drive's refresh token in its own Keychain items on this device, holds access tokens only in memory, and reaches `oauth2.googleapis.com` from Safari to exchange the sign-in code and renew access tokens; its picker opens in a tab and comes back to a Glaze page, which hands the file ids, names and types to the background worker and closes. Disconnect forgets the sign-in on this device only: Google keeps Glaze's access, so Drive and Calendar on your other devices keep working, until you remove Glaze at https://myaccount.google.com/connections. Nothing goes to Frostdev. Glaze's use of Google data adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 Dashboard notes, the widgets' layout, the timer and the music link you type stay on your device. So do the notes app's notes, folders, pictures and attachments, in Glaze's own storage (not the school page's); its Canvas link picker reads your own Canvas site, and only a link and title are kept. A music widget contacts its
 player (Spotify, YouTube through youtube-nocookie.com, Apple Music) only after you press Load player.
 
